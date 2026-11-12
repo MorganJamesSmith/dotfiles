@@ -236,22 +236,29 @@ This is supposed to mimic `text-scale-adjust' so I can remap that in
     (goto-char
      (next-single-property-change (point) 'hard nil limit)))
   (and (get-text-property (point) 'hard)
-       (let ((return
-              (list (point)
-                    (next-single-property-change (point) 'hard nil limit))))
-         (goto-char (cadr return))
-         (set-match-data return)
-         return)))
+       (looking-at "\n")
+       (or (forward-char)
+           t)))
 
-(add-hook 'use-hard-newlines-hook
-          (lambda ()
-            (let ((keywords
-                   '((font-lock-hard-newlines
-                      (0 '(:weight thin :underline (:style wave)) prepend)))))
-              (if use-hard-newlines
-                  (font-lock-add-keywords nil keywords)
-                (font-lock-remove-keywords nil keywords)))
-            (font-lock-update)))
+(defun my-use-hard-newlines-hook ()
+  "Function to use in `use-hard-newlines-hook'."
+  (when (derived-mode-p 'message-mode)
+    (defvar fill-flowed-encode-column)
+    (require 'flow-fill)
+    (setq fill-column fill-flowed-encode-column)
+    (display-fill-column-indicator-mode))
+  ;; font-lock stuff
+  (setq-local font-lock-extra-managed-props '(display))
+  (let ((keywords
+         '((font-lock-hard-newlines
+            (0 `(face 'font-lock-keyword-face
+                      display (copy-sequence "¶\n")))))))
+    (if use-hard-newlines
+        (font-lock-add-keywords nil keywords)
+      (font-lock-remove-keywords nil keywords)))
+  (font-lock-update))
+
+(add-hook 'use-hard-newlines-hook #'my-use-hard-newlines-hook)
 
 (use-package imenu
   :custom
