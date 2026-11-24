@@ -299,6 +299,8 @@
       ;; https://raw.githubusercontent.com/hagezi/dns-blocklists/main/dnsmasq/ultimate.txt
       (extra-special-file "/etc/NetworkManager/dnsmasq.d/adblock.conf" (local-file "./dnsmasq2"))
 
+      (service chronyd-service-type)
+
       (modify-services
           (remove (lambda (service)
                     (let ((type (service-kind service)))
@@ -313,7 +315,8 @@
                                       geoclue-service-type
                                       colord-service-type
                                       vte-integration-service-type
-                                      
+                                      ntp-service-type ;; Use chrony instead
+
                                       ;; I guess these aren't needed because I have pipewire in my home config
                                       pulseaudio-service-type
                                       alsa-service-type))
