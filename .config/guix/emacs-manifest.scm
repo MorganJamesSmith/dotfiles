@@ -26,6 +26,11 @@
     (map
      (lambda (x) (string-append "emacs-" x))
      '(
+       ;; Emacs Lisp tools
+       "el-search" ;; emacs-lisp refactoring tool
+       "xr"        ;; convert regex to rx forms
+       "relint"    ;; lint regexs
+
        "arei"
        "bison-mode"
        "bluetooth"
@@ -36,7 +41,6 @@
        "delight"
        "diff-hl"
        "disk-usage"
-       "el-search" ;; emacs-lisp refactoring tool
        "elpher"
        "emms"
        "eshell-syntax-highlighting"
