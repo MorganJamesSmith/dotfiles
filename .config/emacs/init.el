@@ -156,6 +156,10 @@ If DEFAULT-DIR isn't provided, DIR is relative to ~"
 (setopt help-window-select t)
 (setopt help-window-keep-selected t)
 
+;; Should be at least as wide as display so we can still see the line number in
+;; `tabulated-list-mode'
+(setopt line-number-display-limit-width 500)
+
 ;; Use ibuffer
 ;; FIXME: make this respect global-auto-revert-non-file-buffers
 ;; FIXME: make this not jump my cursor around on refresh when window not active
@@ -388,7 +392,8 @@ This is supposed to mimic `text-scale-adjust' so I can remap that in
   (defvar cpu-mode-line-string "")
   (defun cpu-freq-update ()
     "Update CPU mode-line."
-    (let* ((freq-list
+    (let* ((default-directory "/")
+           (freq-list
             (mapcar
              #'string-to-number
              (split-string
@@ -435,6 +440,7 @@ This is supposed to mimic `text-scale-adjust' so I can remap that in
   (org-hide-emphasis-markers t)
   (org-pretty-entities t)
   (org-use-sub-superscripts '{}) ;; Require brackets for sub/super script
+  (org-hidden-keywords '(title))
 
   (org-archive-location "::* archive")
   (org-archive-reversed-order t)
@@ -458,6 +464,7 @@ This is supposed to mimic `text-scale-adjust' so I can remap that in
   (org-special-ctrl-a/e t)
   (org-fold-catch-invisible-edits 'show-and-error)
   (org-tags-sort-function #'org-tags-sort-hierarchy)
+  (org-fast-tag-selection-single-key t)
   (org-enforce-todo-dependencies t)
   ;; STRT : Task is in progress and must be completed.
   ;; NEXT : Task is active and must be performed next.
@@ -1084,7 +1091,7 @@ Ignore any files in directories in EXCLUDED-DIRECTORIES."
   (flymake-mode-line-format
    '("" flymake-mode-line-exception
      flymake-mode-line-counters))
-  (flymake-show-diagnostics-at-end-of-line 'fancy)
+  (flymake-inline-diagnostics 'fancy)
   (flymake-cc-command 'my-flymake-cc-command)
   :config
   (defun my-flymake-cc-command ()
@@ -1226,6 +1233,7 @@ Ignore any files in directories in EXCLUDED-DIRECTORIES."
   (defalias 'pcomplete/guix #'ignore)) ;; Freezes up eshell
 
 (add-to-list 'trusted-content user-init-file)
+(add-to-list 'trusted-content (expand-file-name "money/money.ledger" org-directory))
 
 (add-to-list
  'safe-local-variable-directories
@@ -1460,7 +1468,9 @@ Checkdoc nonsense: COMMAND FILE-OR-LIST FLAGS."
 (setq-default indent-tabs-mode nil)
 (setopt require-final-newline t)
 
-(setopt diff-whitespace-style '(face trailing tabs missing-newline-at-eof tab-mark))
+;; FIXME: Why does `setopt' fail here?
+(setq diff-whitespace-style
+      '(face trailing tabs missing-newline-at-eof tab-mark))
 (add-hook 'diff-mode-hook #'whitespace-mode)
 
 (setopt adaptive-fill-mode nil)
@@ -1482,9 +1492,9 @@ Checkdoc nonsense: COMMAND FILE-OR-LIST FLAGS."
 ;; otherwise keeps adding a space while doing path completion in eshell which is quite annoying
 (setopt pcomplete-termination-string "")
 
-(setopt completions-detailed t)
-
 (use-package minibuffer
+  :custom
+  (completions-detailed t)
   :config
   (add-to-list 'completion-styles 'flex)
   (add-to-list 'completion-styles 'substring))
@@ -1554,7 +1564,7 @@ Checkdoc nonsense: COMMAND FILE-OR-LIST FLAGS."
            ,(lambda (host-or-url &rest _) (elpher-go host-or-url)))
           (,(rx (or (and string-start "magnet") (and ".torrent" string-end))) .
            ,(lambda (host-or-url &rest _) (transmission-add host-or-url)))
-          (,(rx string-start "http" (? "s") "://" (* anychar) "." (or "webm" "mkv" "mp3" "mp4") string-end) .
+          (,(rx "." (or "webm" "mkv" "mp3" "mp4") string-end) .
            ,(lambda (host-or-url &rest _)
               (message "Downloading file")
               (make-process
@@ -1626,6 +1636,8 @@ Checkdoc nonsense: COMMAND FILE-OR-LIST FLAGS."
   (erc-update-modules))
 
 (use-package ispell
+  :custom
+  (ispell-format-word-function #'identity)
   :config
   (add-to-list 'ispell-skip-region-alist (list "ispell-skip-region-start"
                                                "ispell-skip-region-end")))
@@ -1684,6 +1696,7 @@ Checkdoc nonsense: COMMAND FILE-OR-LIST FLAGS."
   (eshell-cp-overwrite-files nil)
   (eshell-mv-overwrite-files nil)
   (eshell-destroy-buffer-when-process-dies t)
+  (eshell-lexical-binding t)
   :config
   (add-to-list 'eshell-modules-list 'eshell-tramp))
 
@@ -1968,7 +1981,9 @@ Checkdoc nonsense: COMMAND FILE-OR-LIST FLAGS."
   (:repeat-map
    isearch-repeat-map
    ("s" . isearch-repeat-forward)
-   ("r" . isearch-repeat-backward)))
+   ("r" . isearch-repeat-backward))
+  :custom
+  (isearch-allow-motion t))
 
 ;;; EMMS
 (autoload 'emms-volume-pulse-change "emms-volume-pulse")
