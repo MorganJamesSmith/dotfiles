@@ -106,6 +106,7 @@ fi")))))
                  (download "$HOME/downloads")
                  (music "$HOME/music")
                  (pictures "$HOME/pictures")
+                 (projects "$HOME/src")
                  (publicshare "$HOME")
                  (templates "$HOME")
                  (videos "$HOME")))
@@ -234,7 +235,7 @@ color-scheme='prefer-dark'\n"))
 
           ;; Plain black lockscreen
           ("swaylock/config"
-           ,(plain-file "swaylock-config" "color=000000FF\nscaling=solid_color\nindicator-idle-visible\n"))
+           ,(plain-file "swaylock-config" "color=000000FF\nscaling=solid_color\n"))
 
           ;; Ledger
           ("ledger/ledgerrc"
@@ -266,7 +267,7 @@ ytdl-format=bestvideo[height<=?1080]+bestaudio/best\n"))
                         "\
 -f bestvideo[height<=?1080]+bestaudio/best
 -o '|%(upload_date>%Y-%m-%d)+U|%(uploader)+U|%(title)+U|%(id)+U.%(ext)+U'
---paths '~/downloads/videos/'
+--paths '~/media/'
 --restrict-filenames
 --concurrent-fragments 10
 --write-sub
