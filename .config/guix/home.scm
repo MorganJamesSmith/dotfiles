@@ -251,13 +251,27 @@ color-scheme='prefer-dark'\n"))
                          '(") add chapter 1"
                            "( add chapter -1"
                            ;; Fix for when audio in only on one side
-                           "h cycle-values audio-channels auto-safe mono")
+                           "h cycle-values audio-channels auto-safe mono"
+
+                           "GAMEPAD_LEFT_STICK_LEFT seek -1"
+                           "GAMEPAD_LEFT_STICK_RIGHT seek 1"
+                           "GAMEPAD_LEFT_SHOULDER seek -5"
+                           "GAMEPAD_RIGHT_SHOULDER seek 5"
+                           "GAMEPAD_START cycle pause"
+                           "GAMEPAD_ACTION_DOWN add chapter 1"
+                           "GAMEPAD_ACTION_UP add chapter -1"
+                           "GAMEPAD_ACTION_LEFT add volume -2"
+                           "GAMEPAD_ACTION_RIGHT add volume 2"
+
+                           )
                          "\n"
                          'suffix)))
           ;; ytdl-format copied from yt-dlp config
           ("mpv/mpv.conf"
            ,(plain-file "mpv-config" "hwdec=auto-safe
-ytdl-format=bestvideo[height<=?1080]+bestaudio/best\n"))
+ytdl-format=bestvideo[height<=?1080]+bestaudio/best
+input-gamepad=yes
+\n"))
 
           ;; Only download 1080p or lower.  Place in ~/downloads/videos with a
           ;; specific filename.  Grab English subtitles if we can.  Add

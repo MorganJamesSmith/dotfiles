@@ -170,6 +170,31 @@
                )))))
      (make-fresh-user-module))))
 
+(define-public mpv-custom
+  (eval
+   '(begin
+      (use-modules
+       (gnu packages linux)
+       (gnu packages sdl)
+       (gnu packages video)
+       (guix gexp)
+       (guix packages)
+       (guix utils))
+      (package
+        (inherit mpv)
+        (arguments
+         (substitute-keyword-arguments arguments
+           ((#:substitutable? _ #f) #f)
+           ((#:configure-flags flags #~'())
+            ;; Add EXTRA-FLAG to the end so it can potentially override FLAGS.
+            #~(append #$flags '("-Dsdl2-gamepad=enabled")))))
+        (inputs (modify-inputs inputs
+                  (prepend sdl2)))
+        (propagated-inputs (modify-inputs propagated-inputs
+                             (delete "pipewire-minimal")
+                             (prepend pipewire)))))
+   (make-fresh-user-module)))
+
 ;; There are some bugs in "xdg-open" that have been fixed
 (define-public xdg-utils-next
   (let* ((path "/home/pancake/src/xdg-utils")
@@ -225,6 +250,9 @@
 (define-public transformations
   (package-input-rewriting/spec/recursive
    `(("xdg-utils" . ,(graft-package xdg-utils-next))
+
+     ("mpv" . ,(const mpv-custom))
+
      ,@(map (lambda (pkg)
               (cons pkg (const emacs-custom)))
             (list
