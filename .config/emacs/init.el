@@ -1724,17 +1724,7 @@ Checkdoc nonsense: COMMAND FILE-OR-LIST FLAGS."
   (add-to-list 'eshell-visual-commands "pw-top"))
 
 
-;; FIXME (orgmode): fix upstream
-;; When `comint-terminfo-terminal' is customized, then the output gets mangled.
-;; example:
-;; #+begin_src sh :session build :async yes
-;; ls /etc/hosts
-;; #+end_src
-
-;; #+RESULTS:
-;; : ^[[?2004h ^[[?2004l
-;; : /etc/hosts
-;; : ^[[?2004h ^[[?2004l
+;; Fixes https://list.orgmode.org/87v75fbakh.fsf@posteo.com
 (with-eval-after-load "ob-shell"
   (add-function :around (symbol-function 'org-babel-sh-initiate-session)
                 (lambda (fun &rest args)
@@ -1840,6 +1830,8 @@ Checkdoc nonsense: COMMAND FILE-OR-LIST FLAGS."
 (setopt dictionary-use-single-buffer t)
 
 ;; Use C-x r j to jump to a register
+;; Use C-x r F to register a file
+;; Use C-x r B to register a buffer
 (mapc
  (lambda (args)
    (set-register (car args) (cons 'file (cdr args))))
@@ -1857,6 +1849,8 @@ Checkdoc nonsense: COMMAND FILE-OR-LIST FLAGS."
 
 (setopt register-use-preview nil)
 
+;; FIXME: for cbz files it converts it to svg and the svg files take a long
+;; time to open.  Why doesn't it just open the original file?
 (use-package doc-view
   :bind
   (:map doc-view-mode-map
